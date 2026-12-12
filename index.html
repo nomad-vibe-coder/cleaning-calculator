@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6c8cff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Калькулятор клининга</title>
+<style>
+:root{
+  --bg:#0f1117; --bg2:rgba(20,24,36,.45); --bg3:rgba(30,34,48,.5); --card:rgba(22,27,40,.42); --card2:rgba(34,40,58,.5);
+  --border:rgba(255,255,255,.14); --text:#f3f6fb; --muted:#c8d0de; --accent:#7c98ff; --accent2:#9b6dff;
+  --green:#34d399; --orange:#f59e0b; --red:#f87171; --shadow:0 8px 32px rgba(0,0,0,.25);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;position:relative;}
+body::before{content:"";position:fixed;inset:0;background:url('background.png') center center / cover no-repeat;z-index:-2;transform:scale(1.02);}
+body::after{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,10,16,.18) 0%,rgba(8,10,16,.12) 40%,rgba(8,10,16,.22) 100%);z-index:-1;}
+.app{max-width:1400px;margin:0 auto;padding:24px}
+.header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 8px 24px rgba(108,140,255,.35);animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+h1{font-size:28px;letter-spacing:-.02em}
+.subtitle{color:var(--muted);font-size:14px;margin-top:2px}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--bg3);color:var(--text);padding:11px 16px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;transition:all .25s ease;position:relative;overflow:hidden;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn:hover{transform:translateY(-2px);border-color:#3b4663;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.btn.primary:hover{filter:brightness(1.07);box-shadow:0 10px 28px rgba(108,140,255,.35)}
+.btn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:ripple .6s linear;pointer-events:none}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;animation:fadeUp .45s ease both;backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card h2{font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(108,140,255,.15)}
+.section{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid rgba(43,50,69,.7)}
+.section:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.label{font-size:13px;color:var(--muted);margin-bottom:8px;display:block}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.row,.row3{grid-template-columns:1fr}}
+input[type=number],input[type=text],select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:12px 13px;border-radius:12px;font-size:14px;transition:all .2s ease;outline:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(108,140,255,.12)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:10px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;transition:all .22s ease;user-select:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill:hover{color:var(--text);border-color:#3d4868;transform:translateY(-1px)}
+.pill.active{background:rgba(108,140,255,.16);color:#cdd8ff;border-color:rgba(108,140,255,.45);box-shadow:inset 0 0 0 1px rgba(108,140,255,.2)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;transition:all .2s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.toggle:hover{border-color:#3b4663}
+.toggle .tleft{display:flex;flex-direction:column;gap:2px}
+.toggle .name{font-size:14px;font-weight:500}
+.toggle .desc{font-size:12px;color:var(--muted)}
+.switch{position:relative;width:48px;height:28px;flex:0 0 48px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#3a4257;border-radius:999px;cursor:pointer;transition:.25s}
+.slider:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+.switch input:checked + .slider{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+.summary{position:sticky;top:20px}
+.total-box{background:linear-gradient(135deg,rgba(108,140,255,.22),rgba(139,92,246,.16));border:1px solid rgba(108,140,255,.28);border-radius:16px;padding:20px;margin-bottom:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.total-label{color:var(--muted);font-size:13px;margin-bottom:4px}
+.total-value{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.total-value span{font-size:20px;color:var(--muted);font-weight:600;margin-left:4px}
+.total-sub{margin-top:10px;font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.badge{padding:4px 8px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(52,211,153,.12);color:var(--green)}
+.badge.warn{background:rgba(245,158,11,.12);color:var(--orange)}
+.breakdown{display:flex;flex-direction:column;gap:8px}
+.brow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(43,50,69,.8);font-size:14px;animation:fadeIn .25s ease}
+.brow:last-child{border-bottom:none}
+@keyframes fadeIn{from{opacity:0;transform:translateX(4px)}to{opacity:1;transform:translateX(0)}}
+.brow .k{color:#c9d2e3}
+.brow .v{font-weight:600;white-space:nowrap}
+.brow.discount .v{color:var(--green)}
+.brow.extra .v{color:#cdd8ff}
+.brow.warn .k{color:var(--orange)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.5;padding:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);border-radius:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.file-name{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+.hidden{display:none}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi .item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.kpi .n{font-size:18px;font-weight:700}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+@media(max-width:700px){.kpi{grid-template-columns:1fr 1fr}.total-value{font-size:32px}}
+.footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <h1>Калькулятор клининга</h1>
+        <div class="subtitle">Локальный расчёт стоимости по прайс-листу • тёмная тема</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="updateDataBtn">Обновить данные</button>
+      <label class="btn" for="fileInput">Загрузить данные</label>
+      <input id="fileInput" type="file" accept=".xlsx,.xls,.csv">
+      <button class="btn primary" id="resetBtn">Сбросить</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card" style="animation-delay:.02s">
+        <h2><span class="dot"></span>Параметры объекта</h2>
+        <div class="section">
+          <span class="label">Тип уборки</span>
+          <div class="pills" id="cleaningTypePills"></div>
+        </div>
+        <div class="section">
+          <div class="row3">
+            <div>
+              <span class="label">Площадь, м²: <b id="areaVal">50</b></span>
+              <input type="range" id="area" min="20" max="250" value="50" step="1">
+            </div>
+            <div>
+              <span class="label">Комнаты</span>
+              <input type="number" id="rooms" min="0" max="10" value="1">
+            </div>
+            <div>
+              <span class="label">Санузлы</span>
+              <input type="number" id="baths" min="1" max="6" value="1">
+            </div>
+          </div>
+          <div class="row3" style="margin-top:12px">
+            <div>
+              <span class="label">Окна / створки</span>
+              <input type="number" id="windows" min="0" max="30" value="2">
+            </div>
+            <div>
+              <span class="label">Этаж</span>
+              <input type="number" id="floor" min="1" max="40" value="2">
+            </div>
+            <div>
+              <span class="label">Минут от МКАД</span>
+              <input type="number" id="mkad" min="0" max="180" value="0">
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <span class="label">Периодичность</span>
+          <div class="pills" id="freqPills"></div>
+        </div>
+        <div class="section">
+          <span class="label">Состояние и условия</span>
+          <div class="toggle"><div class="tleft"><div class="name">Лифт отсутствует/не работает</div><div class="desc">Доплата за подъём оборудования (допущение)</div></div><label class="switch"><input type="checkbox" id="noLift"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Сильное загрязнение</div><div class="desc">Надбавка за повышенную сложность</div></div><label class="switch"><input type="checkbox" id="heavy"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Есть домашние животные</div><div class="desc">Надбавка +20% (по рыночным данным)</div></div><label class="switch"><input type="checkbox" id="pets"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Срочно «день в день»</div><div class="desc">Надбавка за срочность (допущение, подтверждается оператором)</div></div><label class="switch"><input type="checkbox" id="urgent"><span class="slider"></span></label></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;animation-delay:.08s">
+        <h2><span class="dot"></span>Дополнительные услуги</h2>
+        <div class="row">
+          <div class="toggle"><div class="tleft"><div class="name">Мытьё окон</div><div class="desc">По количеству створок</div></div><label class="switch"><input type="checkbox" id="addWindows"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Балкон / лоджия</div><div class="desc">Фикс. доплата</div></div><label class="switch"><input type="checkbox" id="addBalcony"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Глажка белья</div><div class="desc">Укажите часы</div></div><label class="switch"><input type="checkbox" id="addIroning"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Химчистка</div><div class="desc">Мин. заказ применяется</div></div><label class="switch"><input type="checkbox" id="addDry"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Уборка внутри холодильника</div><div class="desc">1 шт</div></div><label class="switch"><input type="checkbox" id="addFridge"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Уборка внутри духовки</div><div class="desc">1 шт</div></div><label class="switch"><input type="checkbox" id="addOven"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Вынос мусора</div><div class="desc">Сверх стандартного объёма</div></div><label class="switch"><input type="checkbox" id="addTrash"><span class="slider"></span></label></div>
+          <div class="toggle"><div class="tleft"><div class="name">Дезинфекция</div><div class="desc">Доп. обработка поверхностей</div></div><label class="switch"><input type="checkbox" id="addDisinfection"><span class="slider"></span></label></div>
+        </div>
+        <div class="row3" style="margin-top:12px">
+          <div><span class="label">Глажка, часов</span><input type="number" id="ironingHours" min="0" max="8" value="1" step="0.5"></div>
+          <div><span class="label">Химчистка, ед.</span><input type="number" id="dryUnits" min="0" max="20" value="1"></div>
+          <div><span class="label">Пакеты мусора (сверх нормы)</span><input type="number" id="trashBags" min="0" max="30" value="2"></div>
+        </div>
+        <div class="file-name" id="fileName">Загружен встроенный прайс по умолчанию</div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="card" style="animation-delay:.12s">
+        <div class="total-box">
+          <div class="total-label">Предварительная стоимость</div>
+          <div class="total-value" id="totalValue">0 <span>₽</span></div>
+          <div class="total-sub">
+            <span class="badge" id="minBadge">Мин. заказ учтён</span>
+            <span class="badge warn" id="assumptionBadge">Есть допущения</span>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="item"><div class="n" id="kpiBase">0 ₽</div><div class="l">База</div></div>
+          <div class="item"><div class="n" id="kpiExtras">0 ₽</div><div class="l">Доп. услуги</div></div>
+          <div class="item"><div class="n" id="kpiDisc">0 ₽</div><div class="l">Скидка</div></div>
+        </div>
+        <h2><span class="dot"></span>Разбивка цены</h2>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="divider"></div>
+        <div class="note">Расчёт предварительный. Финальная стоимость подтверждается после уточнения деталей объекта, состава работ и доступности. Позиции с допущениями (срочность, этаж без лифта) требуют подтверждения.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Локальная версия • Данные загружаются из XLSX/CSV через кнопку «Загрузить данные»</div>
+</div>
+<script src="xlsx.full.min.js"></script>
+<script>
+const DEFAULT_DATA = {"Базовые_тарифы": [{"Категория": "Квартира", "Тип уборки/объекта": "Поддерживающая уборка (Domovenok)", "Ед. измерения": "за объект/площадь", "Базовая цена (от)": "3 900 ₽ (до 50 м²); 4 610 ₽ (до 70 м²); 5 250 ₽ (до 90 м²)", "Мин. заказ/условие": "Мин. поддерживающая от 2 190 ₽ (прайс) / от 3 900 ₽ по карточке до 50 м²", "Что влияет на цену": "Площадь, состав работ, удаленность от МКАД, доп. услуги", "Комментарий": "Для калькулятора: базовая сетка по диапазонам площади"}, {"Категория": "Квартира", "Тип уборки/объекта": "Поддерживающая уборка ПЛЮС (Domovenok)", "Ед. измерения": "за объект/площадь", "Базовая цена (от)": "5 840 ₽ (до 50 м²); 7 350 ₽ (до 70 м²); 8 840 ₽ (до 90 м²)", "Мин. заказ/условие": "По прайсу/калькулятору", "Что влияет на цену": "Площадь, высота работ, доп. услуги", "Комментарий": "Как поддерживающая, но на всю высоту"}, {"Категория": "Квартира", "Тип уборки/объекта": "Генеральная уборка (Domovenok)", "Ед. измерения": "за объект/площадь", "Базовая цена (от)": "11 790 ₽ (до 50 м²); 12 790 ₽ (до 70 м²); 18 290 ₽ (до 90 м²)", "Мин. заказ/условие": "По прайсу/калькулятору", "Что влияет на цену": "Площадь, загрязнение, мебель, доп. услуги", "Комментарий": "В карточке также от 15 640 ₽ — зависит от площади/контекста; использовать сетку по м²"}, {"Категория": "Квартира", "Тип уборки/объекта": "Уборка после ремонта без мебели (Domovenok)", "Ед. измерения": "за объект/площадь", "Базовая цена (от)": "10 840 ₽ (до 50 м²); 11 990 ₽ (до 70 м²); 16 540 ₽ (до 90 м²)", "Мин. заказ/условие": "По прайсу/калькулятору", "Что влияет на цену": "Площадь, наличие мебели, сложность загрязнений, вывоз мусора", "Комментарий": "Базовый тариф после стройки"}, {"Категория": "Квартира", "Тип уборки/объекта": "Уборка после ремонта с мебелью (Domovenok)", "Ед. измерения": "за объект", "Базовая цена (от)": "от 13 140 ₽", "Мин. заказ/условие": "По прайсу", "Что влияет на цену": "Площадь, мебель, загрязнение", "Комментарий": "Дороже из-за защиты/очистки мебели"}, {"Категория": "Квартира", "Тип уборки/объекта": "Поддерживающая уборка (Cleanon)", "Ед. измерения": "за м²", "Базовая цена (от)": "от 80 ₽/м²", "Мин. заказ/условие": "Мин. сумма 5 000 ₽", "Что влияет на цену": "Площадь, доп. услуги, загрязнение, животные, доставка за МКАД", "Комментарий": "Альтернативная рыночная модель ценообразования"}, {"Категория": "Квартира", "Тип уборки/объекта": "Генеральная уборка (Cleanon)", "Ед. измерения": "за м²", "Базовая цена (от)": "от 180 ₽/м²", "Мин. заказ/условие": "Мин. сумма 8 000 ₽", "Что влияет на цену": "Площадь, загрязнение, доп. услуги", "Комментарий": "Для сравнения рынка"}, {"Категория": "Квартира", "Тип уборки/объекта": "После ремонта (Cleanon)", "Ед. измерения": "за м²", "Базовая цена (от)": "от 200 ₽/м²", "Мин. заказ/условие": "Мин. сумма 10 000 ₽", "Что влияет на цену": "Площадь, строительная пыль/следы, мусор", "Комментарий": "Для сравнения рынка"}, {"Категория": "Квартира", "Тип уборки/объекта": "Эко-уборка (Cleanon)", "Ед. измерения": "за м²", "Базовая цена (от)": "от 100 ₽/м²", "Мин. заказ/условие": "Мин. сумма 5 000 ₽ (по аналогии поддерживающей, уточнить)", "Что влияет на цену": "Площадь, эко-средства", "Комментарий": "Отдельный тип уборки"}, {"Категория": "Спец. случай", "Тип уборки/объекта": "После пожара (Cleanon)", "Ед. измерения": "за м² / за объект", "Базовая цена (от)": "от 400 ₽/м²; примеры: студия от 15 000 ₽, 1кк от 15 000 ₽, 3кк от 25 000 ₽, кухня от 15 000 ₽", "Мин. заказ/условие": "Индивидуальный расчет", "Что влияет на цену": "Степень повреждения, копоть, запах, площадь, вывоз", "Комментарий": "Требует осмотра/фото; калькулятор дает предварительную оценку"}, {"Категория": "Спец. случай", "Тип уборки/объекта": "После потопа/затопления (Cleanon)", "Ед. измерения": "за м² / за объект", "Базовая цена (от)": "от 300 ₽/м²; примеры: от 12 000 ₽", "Мин. заказ/условие": "Индивидуальный расчет", "Что влияет на цену": "Объем воды, повреждения, сушка, дезинфекция", "Комментарий": "Предварительная оценка, финальная после осмотра"}, {"Категория": "Спец. случай", "Тип уборки/объекта": "После дезинфекции (Cleanon)", "Ед. измерения": "за объект", "Базовая цена (от)": "от 8 000 ₽", "Мин. заказ/условие": "Индивидуальный расчет", "Что влияет на цену": "Площадь, тип обработки, остаточные средства", "Комментарий": "После травли насекомых и т.п."}, {"Категория": "Химчистка", "Тип уборки/объекта": "Химчистка мебели/ковров/матрасов (Domovenok)", "Ед. измерения": "за ед./м²", "Базовая цена (от)": "Шторы от 290 ₽/м²; матрас от 1 290 ₽; ковер от 429 ₽/м²; ковролин от 429 ₽/м²; мягкая мебель от 490 ₽", "Мин. заказ/условие": "Мин. заказ химчистки 4 000 ₽", "Что влияет на цену": "Тип изделия, материал, пятна, площадь/кол-во", "Комментарий": "В калькуляторе считать как доп. модуль"}, {"Категория": "Химчистка", "Тип уборки/объекта": "Химчистка (Cleanon)", "Ед. измерения": "за ед.", "Базовая цена (от)": "от 350 ₽/ед.", "Мин. заказ/условие": "Уточнить по позиции", "Что влияет на цену": "Тип изделия, сложность", "Комментарий": "Рыночная нижняя граница"}, {"Категория": "Окна", "Тип уборки/объекта": "Мытьё окон (Domovenok)", "Ед. измерения": "за услугу/створку/м²", "Базовая цена (от)": "от 3 420 ₽ (обычные/двухрамные по площади кв.); от 2 390 ₽ (отдельно на странице окон)", "Мин. заказ/условие": "По калькулятору/площади", "Что влияет на цену": "Тип окон, площадь остекления, балкон, доступ", "Комментарий": "Панорамные — по площади остекления"}, {"Категория": "Окна", "Тип уборки/объекта": "Мытьё окон (Cleanon)", "Ед. измерения": "за м²/створку", "Базовая цена (от)": "от 400 ₽/м²; створка от 400-500 ₽ в доп. услугах", "Мин. заказ/условие": "Мин. заказ общий по уборке", "Что влияет на цену": "Количество створок, доступ, загрязнение", "Комментарий": "Альтернативная модель"}], "Доп_услуги": [{"Услуга": "Дополнительные работы / почасовая работа (Domovenok)", "Ед. измерения": "30 мин", "Цена": "605 ₽ / 30 мин (1210 ₽/час)", "Мин./условие": "Кратно 30 мин", "Применение в калькуляторе": "Для нестандартных задач, сверх лимита предметов"}, {"Услуга": "Глажка при заказе уборки (Domovenok)", "Ед. измерения": "30 мин", "Цена": "605 ₽ / 30 мин", "Мин./условие": "От 30 мин при заказе клининга", "Применение в калькуляторе": "Чекбокс + время/кол-во часов"}, {"Услуга": "Глажка без уборки (Domovenok)", "Ед. измерения": "заказ", "Цена": "от 3 990 ₽", "Мин./условие": "От 3 часов", "Применение в калькуляторе": "Отдельная услуга"}, {"Услуга": "Мытьё холодильника внутри (Cleanon)", "Ед. измерения": "шт", "Цена": "800 ₽", "Мин./условие": "Холодильник разморожен/освобожден", "Применение в калькуляторе": "Доп. услуга на кухне"}, {"Услуга": "Мытьё духовки внутри (Cleanon)", "Ед. измерения": "шт", "Цена": "800 ₽", "Мин./условие": "По запросу", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Мытьё микроволновки внутри (Cleanon)", "Ед. измерения": "шт", "Цена": "500 ₽", "Мин./условие": "По запросу", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Мытьё вытяжки (Cleanon)", "Ед. измерения": "шт", "Цена": "1 000 ₽", "Мин./условие": "По запросу", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Мытьё кухонных шкафов внутри (пустые) (Cleanon)", "Ед. измерения": "комплект/заказ", "Цена": "от 1 000 ₽", "Мин./условие": "Освобождены от посуды", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Мытьё кухонных шкафов внутри (с изъятием) (Cleanon)", "Ед. измерения": "комплект/заказ", "Цена": "от 1 500 ₽", "Мин./условие": "С изъятием вещей", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Мытьё посуды (большое количество) (Cleanon)", "Ед. измерения": "час", "Цена": "500 ₽ / час", "Мин./условие": "Сверх стандартного лимита", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Уборка балкона/лоджии (Cleanon калькулятор)", "Ед. измерения": "шт", "Цена": "600 ₽ / шт (базовая) или 1 500 ₽ / шт (расширенная)", "Мин./условие": "Уточнить состав", "Применение в калькуляторе": "Отдельный параметр: балкон/лоджия"}, {"Услуга": "Мытьё балконной створки/остекления (Domovenok)", "Ед. измерения": "створка/балкон", "Цена": "290 ₽/створка; сайдинг 580 ₽/балкон; решетки 410 ₽/окно; жалюзи 390 ₽/створка", "Мин./условие": "При заказе окон", "Применение в калькуляторе": "Доп. к окнам"}, {"Услуга": "Вынос мусора (Cleanon)", "Ед. измерения": "заказ/объем", "Цена": "от 1 000 ₽ (строительный мусор) / от 2 000 ₽ (крупногабаритный)", "Мин./условие": "Не более согласованного объема; Domovenok стандартно до 2 пакетов 60 л", "Применение в калькуляторе": "В калькуляторе: чекбокс + тип мусора"}, {"Услуга": "Дезинфекция санузла/поверхностей (Cleanon)", "Ед. измерения": "входит/доп.", "Цена": "Входит в стандартные пакеты; отдельная дезинфекция помещений — отдельная услуга", "Мин./условие": "По типу помещения", "Применение в калькуляторе": "В калькуляторе: опция дезинфекции"}, {"Услуга": "Смена постельного белья (Cleanon)", "Ед. измерения": "комплект", "Цена": "298 ₽", "Мин./условие": "По запросу", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Снять/постирать/повесить шторы (Cleanon)", "Ед. измерения": "комплект (тюль+2 шторы)", "Цена": "600 ₽", "Мин./условие": "Кроме дизайнерских", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Глажка (Cleanon)", "Ед. измерения": "час / 30 мин", "Цена": "800 ₽/час или 800 ₽/30 мин в калькуляторе (уточнить)", "Мин./условие": "По запросу", "Применение в калькуляторе": "В калькуляторе указано 800 ₽/30 мин — подтвердить"}, {"Услуга": "Мытьё люстры/хрустальной люстры (Cleanon)", "Ед. измерения": "шт", "Цена": "от 1 000 ₽", "Мин./условие": "По доступности/высоте", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Мытье стен (Cleanon)", "Ед. измерения": "заказ/м²", "Цена": "от 1 000 ₽", "Мин./условие": "По степени загрязнения", "Применение в калькуляторе": "Для ген./после ремонта"}, {"Услуга": "Чистка плитки и межплиточных швов (Cleanon)", "Ед. измерения": "м²", "Цена": "300 ₽/м²", "Мин./условие": "По запросу", "Применение в калькуляторе": "Особенно после ремонта"}, {"Услуга": "Уборка внутри шкафов (пустых) (Cleanon)", "Ед. измерения": "заказ", "Цена": "от 498 ₽ (поддерж.) / от 1000 ₽", "Мин./условие": "Пустые/освобожденные", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Уборка лотка питомца (Cleanon)", "Ед. измерения": "шт", "Цена": "300 ₽", "Мин./условие": "По запросу", "Применение в калькуляторе": "Доп. услуга"}, {"Услуга": "Животное в квартире (Cleanon)", "Ед. измерения": "надбавка", "Цена": "+20% к стоимости уборки", "Мин./условие": "При наличии животного", "Применение в калькуляторе": "Коэффициент/надбавка"}, {"Услуга": "Ключи: забрать/отвезти (Cleanon)", "Ед. измерения": "поездка", "Цена": "500 ₽", "Мин./условие": "По договоренности", "Применение в калькуляторе": "Логистика"}, {"Услуга": "Доп. сотрудник для ускорения (Cleanon)", "Ед. измерения": "выход", "Цена": "4 500 ₽", "Мин./условие": "Сокращение времени уборки", "Применение в калькуляторе": "Опция срочности/объема"}, {"Услуга": "Доставка доп. оборудования (Cleanon)", "Ед. измерения": "заезд", "Цена": "1 600 ₽ + 49 ₽/км от МКАД", "Мин./условие": "Пылесос/стремянка и т.п.", "Применение в калькуляторе": "Для объектов без оборудования"}, {"Услуга": "Доставка вышки-туры/лесов (Cleanon)", "Ед. измерения": "заезд", "Цена": "8 500 ₽", "Мин./условие": "Для высотных работ", "Применение в калькуляторе": "Редкая опция"}], "Коэффициенты_и_наценки": [{"Параметр": "Срочность «день в день» / срочный выезд", "Значение/диапазон": "+20% к базовой стоимости (ДОПУЩЕНИЕ) или фикс. доплата; при высокой загрузке — по согласованию", "Тип применения": "Коэффициент к итогу", "Когда применять": "Если уборка нужна в день обращения/в течение 24 часов", "Статус": "ДОПУЩЕНИЕ — подтвердить"}, {"Параметр": "Удаленность от МКАД (Domovenok)", "Значение/диапазон": "10 мин–1 час от МКАД: +900 ₽; более 1 часа: +1 800 ₽", "Тип применения": "Фикс. доплата", "Когда применять": "Объекты за МКАД; время в пути рассчитывается автоматически", "Статус": "Реальные данные"}, {"Параметр": "Удаленность от МКАД (Cleanon, доставка оборудования)", "Значение/диапазон": "1 600 ₽ + 49 ₽/км от МКАД", "Тип применения": "Фикс. + за км", "Когда применять": "Если требуется доставка оборудования", "Статус": "Реальные данные"}, {"Параметр": "Этаж без лифта", "Значение/диапазон": "+500 ₽ за каждый этаж подъема без лифта, начиная со 2-го этажа (ДОПУЩЕНИЕ)", "Тип применения": "Фикс. доплата за этаж", "Когда применять": "Когда нет лифта/лифт не работает и нужно поднимать оборудование/инвентарь", "Статус": "ДОПУЩЕНИЕ — подтвердить"}, {"Параметр": "Сильная загрязнённость (Cleanon)", "Значение/диапазон": "+10% (поддерживающая) / +15% (генеральная, после ремонта)", "Тип применения": "Коэффициент к итогу", "Когда применять": "Повышенная степень загрязнения, застарелые пятна, строительная пыль в большом объеме", "Статус": "Реальные данные"}, {"Параметр": "Сильная загрязнённость (Domovenok)", "Значение/диапазон": "Оценивается по фото/осмотру; парогенератор 1 200 ₽/час; доп. работы 605 ₽/30 мин (ДОПУЩЕНИЕ коэффициента)", "Тип применения": "Доп. работы/надбавка", "Когда применять": "Сложные загрязнения: известковый налет, ржавчина, жир, водный камень", "Статус": "Частично реальные данные; % надбавки не опубликован"}, {"Параметр": "Наличие животного (Cleanon)", "Значение/диапазон": "+20%", "Тип применения": "Коэффициент к итогу", "Когда применять": "Если в квартире есть животные", "Статус": "Реальные данные"}, {"Параметр": "Окна панорамные/нестандартные", "Значение/диапазон": "По площади остекления, не по площади квартиры", "Тип применения": "Смена базы расчета", "Когда применять": "Панорамные окна, зимний сад, большие витражи", "Статус": "Реальные данные"}, {"Параметр": "Уборка после ремонта: мебель/без мебели", "Значение/диапазон": "С мебелью дороже (от 13 140 ₽ vs от 10 840 ₽ без мебели)", "Тип применения": "Выбор тарифа", "Когда применять": "Наличие мебели на объекте", "Статус": "Реальные данные"}, {"Параметр": "Минимальный заказ/минимальная сумма", "Значение/диапазон": "Domovenok: поддерживающая от 2 190 ₽; химчистка мин. 4 000 ₽. Cleanon: 5 000/8 000/10 000 ₽ по типу уборки", "Тип применения": "Ограничение снизу", "Когда применять": "Если расчет по площади/единицам ниже минимума", "Статус": "Реальные данные"}], "Скидки_и_периодичность": [{"Тип": "Регулярная уборка (Domovenok)", "Условие/периодичность": "Обслуживание по графику / регулярная подписка", "Скидка/цена": "Скидка 15–25%; стоимость ниже от 2 490 ₽", "Ограничения": "Зависит от частоты и условий; постоянный исполнитель", "Комментарий": "Ключевая скидка для калькулятора"}, {"Тип": "Разовая уборка", "Условие/периодичность": "Однократный заказ", "Скидка/цена": "Базовая цена без скидки регулярности", "Ограничения": "Мин. заказ действует", "Комментарий": "Базовый сценарий"}, {"Тип": "1 раз в неделю (Domovenok)", "Условие/периодичность": "Еженедельная поддерживающая", "Скидка/цена": "от 3 330 ₽ (пример в прайсе поддерживающей)", "Ограничения": "Для подходящей площади/пакета", "Комментарий": "Конкретный пример цены"}, {"Тип": "2 раза в неделю / чаще (Cleanon)", "Условие/периодичность": "Регулярный график", "Скидка/цена": "Цена по договоренности/тарифу; обычно ниже разовой (ДОПУЩЕНИЕ 10-20%)", "Ограничения": "Уточнить по графику", "Комментарий": "ДОПУЩЕНИЕ по %"}, {"Тип": "Первый заказ (Cleanon)", "Условие/периодичность": "Первый заказ через форму", "Скидка/цена": "Скидка 15%", "Ограничения": "По акции на сайте", "Комментарий": "Промо-скидка, не путать с регулярностью"}, {"Тип": "Скидка в приложении (Domovenok)", "Условие/периодичность": "Заказ через приложение", "Скидка/цена": "На 300 ₽ дешевле", "Ограничения": "По акции", "Комментарий": "Промо"}, {"Тип": "Приведи друга (Domovenok)", "Условие/периодичность": "Рекомендация", "Скидка/цена": "500 бонусов", "Ограничения": "По условиям программы", "Комментарий": "Лояльность"}, {"Тип": "Подписка на email (Domovenok)", "Условие/периодичность": "Подписка", "Скидка/цена": "50 бонусов", "Ограничения": "Однократно/по условиям", "Комментарий": "Лояльность"}, {"Тип": "Отзыв (Domovenok)", "Условие/периодичность": "Отзыв о заказе", "Скидка/цена": "200 бонусов", "Ограничения": "По условиям акции", "Комментарий": "Лояльность"}], "Правила_ограничения_UX": [{"Блок": "Ввод объекта", "Правило/ограничение": "Площадь, кол-во комнат, санузлов, окон/створок, наличие балкона/лоджии, этаж, лифт, удаленность от МКАД", "Как реализовать в калькуляторе": "Поля формы с валидацией; обязательные: тип уборки, площадь, город/зона", "Статус": "Требование кейса"}, {"Блок": "Минимальный заказ", "Правило/ограничение": "Если расчет < минималки, показывать минимальную сумму", "Как реализовать в калькуляторе": "Price = max(calculated, min_order)", "Статус": "Реальные данные"}, {"Блок": "Разбивка цены", "Правило/ограничение": "Показывать базу, доп. услуги, коэффициенты, скидку, итого", "Как реализовать в калькуляторе": "Блок «Детализация»: строка на каждую позицию", "Статус": "Требование кейса"}, {"Блок": "Скидка регулярности", "Правило/ограничение": "Применять после расчета базы/допов или по правилу тарифа; показывать отдельно", "Как реализовать в калькуляторе": "Переключатель: разово / 1 раз в 2 нед / 1 раз в неделю / 2 раза в неделю; скидка строкой", "Статус": "Реальные данные"}, {"Блок": "Срочность", "Правило/ограничение": "День в день — надбавка/условие доступности", "Как реализовать в калькуляторе": "Чекбокс «Нужно сегодня» + предупреждение «подтверждается оператором»", "Статус": "ДОПУЩЕНИЕ по %"}, {"Блок": "Удаленность от МКАД", "Правило/ограничение": "Добавлять фикс. доплату по времени в пути", "Как реализовать в калькуляторе": "Поле «км/мин от МКАД» или выбор зоны: внутри МКАД/до 1ч/более 1ч", "Статус": "Реальные данные"}, {"Блок": "Этаж без лифта", "Правило/ограничение": "Доплата за ручной подъем оборудования", "Как реализовать в калькуляторе": "Поля: этаж, лифт есть/нет; если нет — умножать на этаж/применять доплату", "Статус": "ДОПУЩЕНИЕ"}, {"Блок": "Сильная загрязнённость", "Правило/ограничение": "Надбавка или перевод в индивидуальный расчет", "Как реализовать в калькуляторе": "Переключатель: обычная/сильная; при сильной +10-15% или «требует оценки»", "Статус": "Реальные данные (Cleanon)"}, {"Блок": "После пожара/потопа", "Правило/ограничение": "Только предварительная оценка", "Как реализовать в калькуляторе": "Кнопка «Запросить точный расчет»; показать диапазон «от ...»", "Статус": "Реальные данные"}, {"Блок": "Химчистка", "Правило/ограничение": "Мин. заказ 4000 ₽ (Domovenok)", "Как реализовать в калькуляторе": "Если сумма химчистки < 4000 ₽, поднять до 4000 ₽ или добавить предупреждение", "Статус": "Реальные данные"}, {"Блок": "Окна", "Правило/ограничение": "Стандартные по площади квартиры, панорамные по м² остекления, балкон отдельно", "Как реализовать в калькуляторе": "Тип окон: стандарт/панорамные; поле м² остекления; доп. створки балкона", "Статус": "Реальные данные"}, {"Блок": "Вывод результата", "Правило/ограничение": "Итоговая цена, разбивка, срок, что входит, что не входит, скидка, CTA", "Как реализовать в калькуляторе": "Блок итога + кнопка «Заказать уборку» / «Получить точный расчет»", "Статус": "Требование кейса"}, {"Блок": "Интеграции/CRM (рекомендация)", "Правило/ограничение": "Передавать лид в CRM, событие в аналитику, заявку в мессенджер/телефонию", "Как реализовать в калькуляторе": "Webhook/CRM API, цели Метрики/GA4, Telegram/WhatsApp/email", "Статус": "Рекомендация"}, {"Блок": "Дизайн/UX (рекомендация)", "Правило/ограничение": "Мобильный-first, 1 экран ввода + понятный итог, минимум полей на старте", "Как реализовать в калькуляторе": "Прогрессивная форма: сначала тип уборки и площадь, потом допы", "Статус": "Рекомендация"}, {"Блок": "Ограничение ответственности цены", "Правило/ограничение": "Показывать «предварительный расчет», финальная цена после подтверждения", "Как реализовать в калькуляторе": "Текст-дисклеймер под итогом", "Статус": "Рекомендация"}], "Разбивка_цены_пример": [{"Позиция": "Тип уборки", "Значение": "Поддерживающая, квартира до 70 м²", "Сумма, ₽": 4610, "Формула/логика": "Базовый тариф Domovenok до 70 м²", "null": null}, {"Позиция": "Доп. услуга: глажка", "Значение": "1 час (2×30 мин)", "Сумма, ₽": 1210, "Формула/логика": "605 ₽ × 2", "null": null}, {"Позиция": "Доп. услуга: мытьё холодильника внутри", "Значение": "1 шт", "Сумма, ₽": 800, "Формула/логика": "Фикс. цена", "null": null}, {"Позиция": "Доп. услуга: балкон/лоджия", "Значение": "1 шт (базовая)", "Сумма, ₽": 600, "Формула/логика": "Фикс. цена", "null": null}, {"Позиция": "Коэффициент: сильная загрязнённость", "Значение": "+10%", "Сумма, ₽": 722, "Формула/логика": "(4610+1210+800+600) × 10%", "null": null}, {"Позиция": "Коэффициент: удаленность от МКАД", "Значение": "10-60 мин", "Сумма, ₽": 900, "Формула/логика": "Фикс. доплата", "null": null}, {"Позиция": "Срочность «день в день»", "Значение": "+20% (ДОПУЩЕНИЕ)", "Сумма, ₽": 1788.4, "Формула/логика": "Промежуточный итог × 20%", "null": null}, {"Позиция": "Скидка за регулярность", "Значение": "1 раз в неделю, -15%", "Сумма, ₽": -1594.56, "Формула/логика": "Применяется к итогу до скидки × 15%", "null": null}, {"Позиция": "ИТОГО (предварительно)", "Значение": "Округление до 10 ₽", "Сумма, ₽": 11036, "Формула/логика": "Сумма позиций; округление", "null": null}, {"Позиция": "Минимальный заказ", "Значение": "Проверка мин. суммы", "Сумма, ₽": "Не применяется", "Формула/логика": "Итог > мин. заказа", "null": null}, {"Позиция": "Дисклеймер", "Значение": "Финальная цена подтверждается после уточнения деталей/фото", "Сумма, ₽": 0, "Формула/логика": "Обязательный текст в UI", "null": null}, {"Позиция": "Примечание", "Значение": null, "Сумма, ₽": null, "Формула/логика": null, "null": null}, {"Позиция": "Пример демонстрирует логику разбивки. В боевом калькуляторе порядок применения коэффициентов и скидок должен быть зафиксирован в ТЗ (обычно: база + допы + надбавки - скидка, но не ниже минималки).", "Значение": null, "Сумма, ₽": null, "Формула/логика": null, "null": null}]};
+
+let APP_DATA = DEFAULT_DATA;
+const cleaningTypes = [
+  {id:'support', name:'Поддерживающая', baseKey:'support'},
+  {id:'support_plus', name:'Поддерживающая ПЛЮС', baseKey:'support_plus'},
+  {id:'general', name:'Генеральная', baseKey:'general'},
+  {id:'after_repair', name:'После ремонта', baseKey:'after_repair'},
+  {id:'after_fire', name:'После пожара', baseKey:'after_fire'},
+  {id:'after_flood', name:'После потопа', baseKey:'after_flood'},
+  {id:'windows', name:'Мытьё окон', baseKey:'windows'},
+  {id:'dry', name:'Химчистка', baseKey:'dry'}
+];
+const freqs = [
+  {id:'once', name:'Разово', discount:0},
+  {id:'month', name:'1 раз в месяц', discount:0.10},
+  {id:'2week', name:'1 раз в 2 недели', discount:0.15},
+  {id:'week', name:'1 раз в неделю', discount:0.20},
+  {id:'2weekplus', name:'2 раза в неделю', discount:0.25}
+];
+let state = {type:'support', freq:'once'};
+
+function fmt(n){return Math.round(n).toLocaleString('ru-RU')}
+function rub(n){return fmt(n)+' ₽'}
+function el(id){return document.getElementById(id)}
+function valNum(id){return parseFloat(el(id).value||0)}
+function checked(id){return el(id).checked}
+
+function renderPills(){
+  const ct = el('cleaningTypePills'); ct.innerHTML='';
+  cleaningTypes.forEach(t=>{
+    const b=document.createElement('button'); b.className='pill'+(state.type===t.id?' active':''); b.textContent=t.name;
+    b.onclick=()=>{state.type=t.id;renderPills();calc()}; addRipple(b); ct.appendChild(b);
+  });
+  const fp = el('freqPills'); fp.innerHTML='';
+  freqs.forEach(f=>{
+    const b=document.createElement('button'); b.className='pill'+(state.freq===f.id?' active':''); b.textContent=f.name + (f.discount?` (-${f.discount*100}%)`:'');
+    b.onclick=()=>{state.freq=f.id;renderPills();calc()}; addRipple(b); fp.appendChild(b);
+  });
+}
+
+function addRipple(btn){
+  btn.addEventListener('click', function(e){
+    const r=document.createElement('span'); r.className='ripple';
+    const rect=this.getBoundingClientRect(); const size=Math.max(rect.width,rect.height);
+    r.style.width=r.style.height=size+'px'; r.style.left=(e.clientX-rect.left-size/2)+'px'; r.style.top=(e.clientY-rect.top-size/2)+'px';
+    this.appendChild(r); setTimeout(()=>r.remove(),600);
+  });
+}
+document.querySelectorAll('.btn').forEach(addRipple);
+
+function _num(v){ if(v==null) return null; const m=String(v).replace(/\s/g,'').match(/-?\d+(?:[\.,]\d+)?/); return m?parseFloat(m[0].replace(',','.')):null; }
+function _allNums(v){ if(v==null) return []; const ms=String(v).replace(/\s/g,'').match(/-?\d+(?:[\.,]\d+)?/g)||[]; return ms.map(x=>parseFloat(x.replace(',','.'))); }
+function _findRow(rows, ...patterns){
+  return (rows||[]).find(r=>{ const txt=Object.values(r||{}).join(' ').toLowerCase(); return patterns.every(p=>txt.includes(p.toLowerCase())); });
+}
+function _findRows(rows, ...patterns){
+  return (rows||[]).filter(r=>{ const txt=Object.values(r||{}).join(' ').toLowerCase(); return patterns.every(p=>txt.includes(p.toLowerCase())); });
+}
+function _tierPrice(text, area, fallbackFn){
+  const s=String(text||'');
+  const t50 = s.match(/([\d\s]+)\s*₽?\s*\(до\s*50/); // 3900
+  const t70 = s.match(/([\d\s]+)\s*₽?\s*\(до\s*70/);
+  const t90 = s.match(/([\d\s]+)\s*₽?\s*\(до\s*90/);
+  const nums = _allNums(s);
+  if(t50&&t70&&t90){
+    const a=_num(t50[1]), b=_num(t70[1]), c=_num(t90[1]);
+    if(area<=50) return a; if(area<=70) return b; if(area<=90) return c;
+    const step = (c-b) || Math.round(c*0.1);
+    return c + Math.ceil((area-90)/10)*step;
+  }
+  const perM2 = s.match(/от\s*([\d\s]+)\s*₽\s*\/\s*м/);
+  if(perM2){ return area * _num(perM2[1]); }
+  if(nums.length) return nums[0];
+  return fallbackFn();
+}
+function getPricing(){
+  const d = APP_DATA || {};
+  const base = d['Базовые_тарифы']||d['Базовые тарифы']||[];
+  const extras = d['Доп_услуги']||d['Доп услуги']||[];
+  const coeffs = d['Коэффициенты_и_наценки']||d['Коэффициенты и наценки']||[];
+  const disc = d['Скидки_и_периодичность']||d['Скидки и периодичность']||[];
+
+  const rSup = _findRow(base,'поддерживающая уборка','domovenok') && !_findRow(base,'поддерживающая уборка плюс','domovenok') ? _findRow(base,'поддерживающая уборка (domovenok)') : null;
+  // better matching
+  const row = (pats, anti=[]) => (base||[]).find(r=>{ const t=Object.values(r||{}).join(' ').toLowerCase(); return pats.every(p=>t.includes(p)) && !anti.some(p=>t.includes(p)); });
+  const exRow = (pats, anti=[]) => (extras||[]).find(r=>{ const t=Object.values(r||{}).join(' ').toLowerCase(); return pats.every(p=>t.includes(p)) && !anti.some(p=>t.includes(p)); });
+  const cfRow = (pats, anti=[]) => (coeffs||[]).find(r=>{ const t=Object.values(r||{}).join(' ').toLowerCase(); return pats.every(p=>t.includes(p)) && !anti.some(p=>t.includes(p)); });
+
+  const sup = row(['поддерживающая уборка','domovenok'],['плюс']);
+  const supPlus = row(['поддерживающая уборка плюс','domovenok']) || row(['плюс','domovenok','поддерживающая']);
+  const gen = row(['генеральная уборка','domovenok']);
+  const after = row(['после ремонта без мебели','domovenok']) || row(['после ремонта','domovenok','без мебели']);
+  const fire = row(['после пожара']);
+  const flood = row(['после потоп','затоп']) || row(['после потопа']) || row(['затоплен']);
+  const dry = row(['химчистка мебели','domovenok']) || row(['химчистка','ковров']);
+  const win = row(['мытьё окон','domovenok']) || row(['мытье окон','domovenok']);
+
+  const getVal = (r, idx=3) => { if(!r) return null; const keys=Object.keys(r); return r[keys[idx]] ?? Object.values(r)[idx]; };
+  const getMin = (r, idx=4) => { if(!r) return null; const keys=Object.keys(r); return r[keys[idx]] ?? Object.values(r)[idx]; };
+
+  function minFromText(text, fallback){ const n=_allNums(text); if(!n.length) return fallback; // pick reasonable min
+    const s=String(text||'').toLowerCase(); if(s.includes('мин')){ const m=s.match(/мин[^0-9]*([\d\s]+)/); if(m){ const v=_num(m[1]); if(v) return v; } }
+    return fallback;
+  }
+
+  const p = {
+    base: {
+      support: (area)=> _tierPrice(getVal(sup), area, ()=> area<=50?3900:area<=70?4610:area<=90?5250:5250+Math.ceil((area-90)/10)*650),
+      support_plus: (area)=> _tierPrice(getVal(supPlus), area, ()=> area<=50?5840:area<=70?7350:area<=90?8840:8840+Math.ceil((area-90)/10)*900),
+      general: (area)=> _tierPrice(getVal(gen), area, ()=> area<=50?11790:area<=70?12790:area<=90?18290:18290+Math.ceil((area-90)/10)*1800),
+      after_repair: (area)=> _tierPrice(getVal(after), area, ()=> area<=50?10840:area<=70?11990:area<=90?16540:16540+Math.ceil((area-90)/10)*1700),
+      after_fire: (area)=> { const txt=String(getVal(fire)||''); const per=s.match(/от\s*([\d\s]+)\s*₽\s*\/\s*м/); const minM=s.match(/от\s*([\d\s]+)\s*₽(?!\s*\/)/); const perN=per?_num(per[1]):400; const minN=minM?_num(minM[1]):15000; return Math.max(minN, area*perN); },
+      after_flood: (area)=> { const txt=String(getVal(flood)||''); const per=txt.match(/от\s*([\d\s]+)\s*₽\s*\/\s*м/); const minM=txt.match(/от\s*([\d\s]+)\s*₽(?!\s*\/)/); const perN=per?_num(per[1]):300; const minN=minM?_num(minM[1]):12000; return Math.max(minN, area*perN); },
+      windows: (area)=> { const txt=String(getVal(win)||''); const nums=_allNums(txt); const minN=nums.length?Math.min(...nums.filter(n=>n>1000)):2390; return Math.max(minN||2390, area*65); },
+      dry: (area)=> { const txt=String(getVal(dry)||''); const m=txt.match(/мин[^\d]*заказ[^\d]*([\d\s]+)/i) || String(getMin(dry)||'').match(/([\d\s]+)/); return m?_num(m[1])||4000:4000; }
+    },
+    min: {
+      support: (()=>{ const t=String(getMin(sup)||''); const m=t.match(/поддерживающая от\s*([\d\s]+)/i); return m?_num(m[1]):2190; })(),
+      support_plus: (()=>{ const t=String(getMin(supPlus)||''); const n=_allNums(t); return n.length?n[0]:5840; })(),
+      general: (()=>{ const t=String(getMin(gen)||''); const n=_allNums(t); return n.length?n[0]:11790; })(),
+      after_repair: (()=>{ const t=String(getMin(after)||''); const n=_allNums(t); return n.length?n[0]:10840; })(),
+      after_fire: (()=>{ const t=String(getMin(fire)||''); const n=_allNums(t); return n.length?n[0]:15000; })(),
+      after_flood: (()=>{ const t=String(getMin(flood)||''); const n=_allNums(t); return n.length?n[0]:12000; })(),
+      windows: (()=>{ const t=String(getMin(win)||''); const n=_allNums(t); return n.length?n[0]:2390; })(),
+      dry: (()=>{ const t=String(getVal(dry)||'')+' '+String(getMin(dry)||''); const m=t.match(/мин[^\d]*заказ[^\d]*([\d\s]+)/i); return m?_num(m[1]):4000; })()
+    },
+    extras: {
+      fridge: _num(getVal(exRow(['холодильник','внутри']))) || 800,
+      oven: _num(getVal(exRow(['духовк','внутри']))) || 800,
+      balcony: _num(getVal(exRow(['балкон','лоджии']))) || _num(getVal(exRow(['балкон']))) || 600,
+      ironing30: _num(getVal(exRow(['глажка при заказе']))) || 605,
+      trashBag: 250,
+      disinfectionM2: 15,
+      windowUnit: 450,
+      dryMin: (()=>{ const t=String(getVal(dry)||'')+' '+String(getMin(dry)||''); const m=t.match(/мин[^\d]*заказ[^\d]*([\d\s]+)/i); return m?_num(m[1]):4000; })(),
+      dryUnit: 1500
+    },
+    coeffs: {
+      heavySupport: (()=>{ const r=cfRow(['сильная загрязн','cleanon']); const t=String(getVal(r)||''); const m=t.match(/поддерживающая\)?\s*\/?\s*\+?(\d+)/i)||t.match(/\+(\d+)%/); return m?_num(m[1])/100:0.10; })(),
+      heavyGeneral: (()=>{ const r=cfRow(['сильная загрязн','cleanon']); const t=String(getVal(r)||''); const m=t.match(/генеральная[^+]*\+(\d+)/i); return m?_num(m[1])/100:0.15; })(),
+      pets: (()=>{ const r=cfRow(['животн','cleanon'])||cfRow(['животн']); const t=String(getVal(r)||'')+' '+String(r?.[Object.keys(r||{})[2]]||''); const m=t.match(/\+(\d+)%/); return m?_num(m[1])/100:0.20; })(),
+      urgent: (()=>{ const r=cfRow(['срочн']); const t=String(getVal(r)||''); const m=t.match(/\+(\d+)%/); return m?_num(m[1])/100:0.20; })(),
+      mkadNear: (()=>{ const r=cfRow(['удаленность от мкад','domovenok'])||cfRow(['удаленность от мкад']); const t=String(getVal(r)||''); const m=t.match(/\+\s*([\d\s]+)\s*₽/); return m?_num(m[1]):900; })(),
+      mkadFar: (()=>{ const r=cfRow(['удаленность от мкад','domovenok'])||cfRow(['удаленность от мкад']); const t=String(getVal(r)||''); const ms=t.match(/\+\s*([\d\s]+)\s*₽/g)||[]; const nums=ms.map(x=>_num(x)); return nums.length>1?nums[1]:1800; })(),
+      noLiftPerFloor: (()=>{ const r=cfRow(['этаж без лифта'])||cfRow(['без лифта']); const t=String(getVal(r)||''); const m=t.match(/\+\s*([\d\s]+)\s*₽/); return m?_num(m[1]):500; })()
+    }
+  };
+  return p;
+}
+function getBasePrice(type, area){ const p=getPricing(); return (p.base[type]?p.base[type](area):0); }
+function getMinOrder(type){ const p=getPricing(); return p.min[type]||0; }
+
+function calc(){
+  el('areaVal').textContent = valNum('area');
+  const area=valNum('area'), rooms=valNum('rooms'), baths=valNum('baths'), windows=valNum('windows');
+  const floor=valNum('floor'), mkad=valNum('mkad');
+  const type=state.type;
+  const freq=freqs.find(f=>f.id===state.freq)||freqs[0];
+  const P = getPricing();
+  let items=[];
+  let base=getBasePrice(type,area);
+  items.push({k:`Базовый тариф: ${cleaningTypes.find(t=>t.id===type).name}`, v:base, cls:''});
+
+  let extras=0;
+  function addExtra(name, cost, cls='extra'){ if(cost>0){extras+=cost; items.push({k:name,v:cost,cls});} }
+
+  if(checked('addWindows') && type!=='windows'){
+    const wCost = windows * (P.extras.windowUnit||450);
+    addExtra(`Мытьё окон (${windows} шт.)`, wCost);
+  }
+  if(checked('addBalcony')) addExtra('Балкон / лоджия', P.extras.balcony||600);
+  if(checked('addIroning')){
+    const h=Math.max(0,valNum('ironingHours'));
+    const perHour = (P.extras.ironing30||605)*2;
+    addExtra(`Глажка белья (${h} ч)`, h*perHour);
+  }
+  if(checked('addDry') && type!=='dry'){
+    const u=Math.max(0,valNum('dryUnits'));
+    let dCost = Math.max(P.extras.dryMin||4000, u*(P.extras.dryUnit||1500));
+    addExtra(`Химчистка (${u} ед., мин. ${fmt(P.extras.dryMin||4000)} ₽)`, dCost);
+  }
+  if(checked('addFridge')) addExtra('Холодильник внутри', P.extras.fridge||800);
+  if(checked('addOven')) addExtra('Духовка внутри', P.extras.oven||800);
+  if(checked('addTrash')){
+    const bags=Math.max(0,valNum('trashBags'));
+    addExtra(`Вынос мусора (${bags} пакет.)`, bags*(P.extras.trashBag||250));
+  }
+  if(checked('addDisinfection')) addExtra('Дезинфекция поверхностей', Math.max(1500, area*(P.extras.disinfectionM2||15)));
+
+  let coeffSum=0;
+  function addCoeff(name, cost, cls='warn'){ if(cost!==0){coeffSum+=cost; items.push({k:name,v:cost,cls});} }
+
+  if(checked('heavy')){
+    const heavyRate = (type==='support')?(P.coeffs.heavySupport||0.10):(type==='after_repair'||type==='after_fire'||type==='after_flood')?(P.coeffs.heavyGeneral||0.15):(P.coeffs.heavySupport||0.10);
+    addCoeff(`Сильное загрязнение (+${Math.round(heavyRate*100)}%)`, (base+extras)*heavyRate);
+  }
+  if(checked('pets')) addCoeff(`Домашние животные (+${Math.round((P.coeffs.pets||0.20)*100)}%)`, (base+extras)*(P.coeffs.pets||0.20));
+  if(mkad>0){
+    const mkadCost = mkad>60?(P.coeffs.mkadFar||1800):(P.coeffs.mkadNear||900);
+    addCoeff(`Удалённость от МКАД (${mkad} мин)`, mkadCost);
+  }
+  if(checked('noLift')){
+    const liftCost = Math.max(0,(floor-1))*(P.coeffs.noLiftPerFloor||500);
+    addCoeff(`Этаж без лифта (${floor} эт., допущение)`, liftCost);
+  }
+  if(checked('urgent')){
+    const uRate = P.coeffs.urgent||0.20;
+    addCoeff(`Срочность «день в день» (+${Math.round(uRate*100)}%, допущение)`, (base+extras+coeffSum)*uRate);
+  }
+
+  let subtotal = base + extras + coeffSum;
+  let discount = 0;
+  if(freq.discount>0 && ['support','support_plus','general','windows'].includes(type)){
+    discount = subtotal * freq.discount;
+    items.push({k:`Скидка за периодичность (-${Math.round(freq.discount*100)}%)`, v:-discount, cls:'discount'});
+  }
+
+  let total = subtotal - discount;
+  const minOrder = getMinOrder(type);
+  let minApplied=false;
+  if(total < minOrder){ total = minOrder; minApplied=true; items.push({k:'Применён минимальный заказ', v:minOrder, cls:'warn'}); }
+
+  el('totalValue').innerHTML = fmt(total) + ' <span>₽</span>';
+  el('kpiBase').textContent = rub(base);
+  el('kpiExtras').textContent = rub(extras);
+  el('kpiDisc').textContent = discount>0?('-'+fmt(discount)+' ₽'):'0 ₽';
+  el('minBadge').textContent = minApplied?'Мин. заказ применён':'Мин. заказ учтён';
+  el('minBadge').className = 'badge' + (minApplied?' warn':'');
+
+  const bd=el('breakdown'); bd.innerHTML='';
+  items.forEach(it=>{
+    const r=document.createElement('div'); r.className='brow '+(it.cls||'');
+    const k=document.createElement('div'); k.className='k'; k.textContent=it.k;
+    const v=document.createElement('div'); v.className='v'; v.textContent=(it.v<0?'-':'')+rub(Math.abs(it.v));
+    r.appendChild(k); r.appendChild(v); bd.appendChild(r);
+  });
+}
+
+function loadWorkbook(file){
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const parsed = {};
+      wb.SheetNames.forEach(name=>{
+        const ws = wb.Sheets[name];
+        parsed[name] = XLSX.utils.sheet_to_json(ws, {defval:null});
+      });
+      const oldData = JSON.parse(JSON.stringify(APP_DATA||{}));
+      APP_DATA = parsed;
+      const changes = diffData(oldData, parsed);
+      renderChanges(changes);
+      renderDataPreview();
+      el('fileName').textContent = 'Загружен файл: ' + file.name + ' (' + wb.SheetNames.length + ' листов)';
+      const _st=el('dataStatus'); if(_st) _st.textContent = 'Данные загружены из локального файла: ' + file.name + ' (' + new Date().toLocaleString('ru-RU') + ')';
+      calc();
+    }catch(err){
+      console.error(err);
+      alert('Не удалось прочитать файл. Проверьте формат XLSX/CSV.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function diffData(oldD, newD){
+  const changes=[];
+  const sheets = Array.from(new Set([...Object.keys(oldD||{}), ...Object.keys(newD||{})]));
+  sheets.forEach(sheet=>{
+    const a = Array.isArray(oldD?.[sheet]) ? oldD[sheet] : [];
+    const b = Array.isArray(newD?.[sheet]) ? newD[sheet] : [];
+    const max = Math.max(a.length,b.length);
+    for(let i=0;i<max;i++){
+      const ra=a[i], rb=b[i];
+      if(JSON.stringify(ra)===JSON.stringify(rb)) continue;
+      if(!ra && rb){ changes.push({type:'Добавлено', sheet, row:i+1, detail: summarizeRow(rb)}); continue; }
+      if(ra && !rb){ changes.push({type:'Удалено', sheet, row:i+1, detail: summarizeRow(ra)}); continue; }
+      const keys = Array.from(new Set([...Object.keys(ra||{}),...Object.keys(rb||{})]));
+      keys.forEach(k=>{
+        const va = ra?.[k], vb = rb?.[k];
+        if(JSON.stringify(va)!==JSON.stringify(vb)){
+          changes.push({type:'Изменено', sheet, row:i+1, detail:`${k}: "${va??''}" → "${vb??''}"`});
+        }
+      });
+    }
+  });
+  return changes;
+}
+function summarizeRow(r){
+  const vals = Object.values(r||{}).filter(v=>v!=null && String(v).trim()!=='');
+  return vals.slice(0,4).map(v=>String(v)).join(' | ');
+}
+
+function renderChanges(changes){
+  const box = el('dataChanges');
+  if(!box) return;
+  if(!changes.length){
+    box.innerHTML = '<div class="badge">Изменений не найдено — данные совпадают</div>';
+    return;
+  }
+  const head = `<div class="badge warn">Найдено изменений: ${changes.length}</div>`;
+  const items = changes.slice(0,200).map(c=>`<div class="brow"><div class="k"><b>${esc(c.type)}</b> · ${esc(c.sheet)} · строка ${c.row}<div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(c.detail)}</div></div></div>`).join('');
+  const more = changes.length>200 ? `<div class="file-name">Показаны первые 200 изменений.</div>` : '';
+  box.innerHTML = head + '<div style="margin-top:10px">' + items + more + '</div>';
+}
+
+function renderDataPreview(){
+  const sel = el('dataSheetSelect');
+  const prev = el('dataPreview');
+  if(!sel||!prev) return;
+  const sheets = Object.keys(APP_DATA||{});
+  const cur = sel.value;
+  sel.innerHTML = sheets.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if(cur && sheets.includes(cur)) sel.value = cur;
+  const sheet = sel.value || sheets[0];
+  if(!sheet){ prev.innerHTML = '<div style="padding:12px;color:var(--muted)">Нет данных</div>'; return; }
+  const rows = Array.isArray(APP_DATA[sheet]) ? APP_DATA[sheet] : [];
+  if(!rows.length){ prev.innerHTML = '<div style="padding:12px;color:var(--muted)">Лист пуст</div>'; return; }
+  const cols = Object.keys(rows[0]||{});
+  let html = '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>';
+  cols.forEach(c=>{ html += `<th style="position:sticky;top:0;background:rgba(20,24,36,.95);text-align:left;padding:8px;border-bottom:1px solid var(--border);white-space:nowrap">${esc(c)}</th>`; });
+  html += '</tr></thead><tbody>';
+  rows.forEach(r=>{
+    html += '<tr>';
+    cols.forEach(c=>{ html += `<td style="padding:8px;border-bottom:1px solid rgba(43,50,69,.5);vertical-align:top">${esc(r[c])}</td>`; });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  prev.innerHTML = html;
+}
+
+async function updateDataFromYandex(){
+  const btn = el('updateDataBtn');
+  const status = el('dataStatus');
+  const oldData = JSON.parse(JSON.stringify(APP_DATA||{}));
+  btn.disabled = true; btn.textContent = 'Обновление...';
+  if(status) status.textContent = 'Загрузка данных из Яндекс Диска...';
+  try{
+    const resp = await fetch('/api/update-data', {cache:'no-store'});
+    const payload = await resp.json();
+    if(!resp.ok || !payload.ok) throw new Error(payload.error || ('HTTP '+resp.status));
+    let newData = payload.data || {};
+    if(!payload.data && payload.xlsxBase64){
+      const bin = atob(payload.xlsxBase64);
+      const bytes = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      const wb = XLSX.read(bytes, {type:'array'});
+      newData = {};
+      wb.SheetNames.forEach(name=>{ newData[name] = XLSX.utils.sheet_to_json(wb.Sheets[name], {defval:null}); });
+    }
+    const changes = diffData(oldData, newData);
+    APP_DATA = newData;
+    renderChanges(changes);
+    renderDataPreview();
+    if(status) status.textContent = 'Данные обновлены из Яндекс Диска: ' + new Date().toLocaleString('ru-RU') + '. Листов: ' + Object.keys(newData).length + '.';
+    el('fileName').textContent = 'Источник данных: Яндекс Диск (обновлено ' + new Date().toLocaleString('ru-RU') + ')';
+    calc();
+  }catch(err){
+    console.error(err);
+    if(status) status.textContent = 'Ошибка обновления: ' + (err && err.message ? err.message : err);
+    const dc=el('dataChanges'); if(dc) dc.innerHTML = '<div class="badge warn">Не удалось обновить данные</div>';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Обновить данные';
+  }
+}
+
+el('fileInput').addEventListener('change', e=>{ if(e.target.files[0]) loadWorkbook(e.target.files[0]); });
+el('resetBtn').addEventListener('click', ()=>{ document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false); el('area').value=50; el('rooms').value=1; el('baths').value=1; el('windows').value=2; el('floor').value=2; el('mkad').value=0; el('ironingHours').value=1; el('dryUnits').value=1; el('trashBags').value=2; state.type='support'; state.freq='once'; renderPills(); calc(); });
+['area','rooms','baths','windows','floor','mkad','ironingHours','dryUnits','trashBags'].forEach(id=>el(id).addEventListener('input',calc));
+['noLift','heavy','pets','urgent','addWindows','addBalcony','addIroning','addDry','addFridge','addOven','addTrash','addDisinfection'].forEach(id=>el(id).addEventListener('change',calc));
+el('updateDataBtn').addEventListener('click', updateDataFromYandex);
+const _rd=el('refreshDataViewBtn'); if(_rd) _rd.addEventListener('click', renderDataPreview);
+const _ds=el('dataSheetSelect'); if(_ds) _ds.addEventListener('change', renderDataPreview);
+
+renderPills(); calc(); renderDataPreview();
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{})); }
+</script>
+</body>
+</html>
